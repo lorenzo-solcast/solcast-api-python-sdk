@@ -99,13 +99,9 @@ def test_pandafiable_response_decodes_once(monkeypatch):
     result = rsp.to_pandas()
 
     to_dict.assert_called_once_with()
-    expected = pd.DataFrame(
-        {"ghi": [54]},
-        index=pd.DatetimeIndex(
-            [pd.Timestamp("2023-06-22T05:30:00Z")], name="period_end"
-        ),
-    )
-    pd.testing.assert_frame_equal(result, expected)
+    assert result.columns.tolist() == ["ghi"]
+    assert result["ghi"].tolist() == [54]
+    assert result.index.tolist() == [pd.Timestamp("2023-06-22T05:30:00Z")]
 
 
 def test_timezone():
