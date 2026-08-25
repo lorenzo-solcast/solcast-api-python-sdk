@@ -1,10 +1,14 @@
+from unittest.mock import Mock
+
+import pandas as pd
+import pytest
+
 from solcast.api import Client, PandafiableResponse, Response
 from solcast.urls import (
     base_url,
     live_radiation_and_weather,
     historic_radiation_and_weather,
 )
-import pytest
 
 
 @pytest.fixture
@@ -82,6 +86,26 @@ def test_pandafiable_response():
 
     assert rsp.success is True
     assert rsp.to_pandas().shape[0] == 1
+
+
+def test_pandafiable_response_decodes_once(monkeypatch):
+    raw_data = b'{"estimated_actuals":[{"ghi":54,"period_end":"2023-06-22T05:30:00.0000000Z","period":"PT30M"}]}'
+    rsp = PandafiableResponse(
+        data=raw_data, url="some_url", code=200, success=True, method="arbitrary_method"
+    )
+    to_dict = Mock(wraps=rsp.to_dict)
+    monkeypatch.setattr(rsp, "to_dict", to_dict)
+
+    result = rsp.to_pandas()
+
+    to_dict.assert_called_once_with()
+    expected = pd.DataFrame(
+        {"ghi": [54]},
+        index=pd.DatetimeIndex(
+            [pd.Timestamp("2023-06-22T05:30:00Z")], name="period_end"
+        ),
+    )
+    pd.testing.assert_frame_equal(result, expected)
 
 
 def test_timezone():

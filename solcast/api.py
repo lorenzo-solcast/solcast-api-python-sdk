@@ -55,9 +55,8 @@ class PandafiableResponse(Response):
         if self.code != 200:
             raise Exception(self.exception)
 
-        dfs = [
-            pd.DataFrame.from_records(self.to_dict()[k]) for k in self.to_dict().keys()
-        ]
+        data = self.to_dict()
+        dfs = [pd.DataFrame.from_records(data[k]) for k in data.keys()]
         dfs = pd.concat(dfs)
         dfs.index = pd.DatetimeIndex(dfs["period_end"])
 
